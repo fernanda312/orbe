@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Conta — ORBE</title><meta name="description" content="ORBE — eletrónica de luxo: auscultadores, colunas e televisão. Som belo, design escultural, em Maputo."><link rel="stylesheet" href="style.css?v=orbe1"></head><body><header><div class="logo"><a href="index.html">ORBE</a></div><nav><a class="navbtn alt" href="index.html#colecao">Coleção</a><a class="navbtn" href="conta.html">Entrar</a><a class="navbtn alt" href="encomenda.html">Encomenda<span id="encCount"></span></a></nav></header>
+<main class="wrap" style="max-width:560px"><p class="kicker">A sua conta</p><h1>Entrar</h1><p id="estado" class="lead" style="margin:0 0 8px"></p>
+<form id="f"><label>E-mail</label><input name="email" type="email" required autocomplete="email"><label>Senha</label><input name="senha" type="password" required minlength="6" autocomplete="current-password">
+<button class="btn" style="width:100%;margin-top:24px">Entrar</button><button class="btn ghost" style="width:100%;margin-top:10px" type="button" id="criar">Criar conta</button></form>
+<p id="msg" style="margin-top:16px;font-weight:600"></p><div id="hist"></div>
+<p style="margin-top:22px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn ghost" href="chat.html">Chat</a><a class="btn ghost" href="encomenda.html">Encomenda</a><button class="btn ghost" id="sair" style="display:none">Sair</button></p></main>
+<footer><div class="logo">ORBE</div><p>Eletrónica de luxo · Maputo<br>Auscultadores, colunas e televisão com som belo e design escultural.<br>Pagamento M-Pesa e e-Mola.</p><p class="flinks"><a href="index.html#colecao">Coleção</a><a href="conta.html">Conta</a><a href="chat.html">Chat</a><a href="privacidade.html">Privacidade</a><a href="termos.html">Termos</a></p></footer><script src="imagens.js?v=orbe1"></script><script src="hero-video.js?v=orbe1"></script><script src="produtos.js?v=orbe1"></script><script src="supabase.js?v=orbe1"></script><script src="app.js?v=orbe1"></script>
+<script>
+let next=new URLSearchParams(location.search).get('next');
+async function auth(tipo){let fd=new FormData(f);let email=fd.get('email'),senha=fd.get('senha');msg.textContent='Um momento…';
+ try{let r=await api('/auth/v1/'+(tipo==='criar'?'signup':'token?grant_type=password'),'POST',{email:email,password:senha});
+ if(r&&r.access_token){localStorage.orbe_token=r.access_token;localStorage.orbe_email=email;msg.textContent='Sessão iniciada.';if(next)location.href=next;else mostrar();}
+ else msg.textContent='Conta criada. Agora entre com o seu e-mail e senha.';}catch(e){msg.textContent='Não foi possível: '+e.message;}}
+f.onsubmit=e=>{e.preventDefault();auth('entrar')};criar.onclick=()=>auth('criar');
+sair.onclick=()=>{localStorage.removeItem('orbe_token');localStorage.removeItem('orbe_email');location.reload();};
+async function mostrar(){if(!logado())return;estado.textContent='Sessão: '+localStorage.orbe_email;sair.style.display='inline-block';
+ try{let rows=await api('/rest/v1/site_orders?site=eq.orbe&email=eq.'+encodeURIComponent(localStorage.orbe_email)+'&order=created_at.desc','GET',null,localStorage.orbe_token);
+ hist.innerHTML='<h2 style="margin:34px 0 8px;font-size:30px">As minhas encomendas</h2>'+((rows||[]).map(r=>`<div class="line"><span>${r.order_number}</span><b>${fmt(r.total)} — ${r.status}</b></div>`).join('')||'<p style="margin-top:12px">Sem encomendas ainda.</p>');}catch(e){}}
+mostrar();</script></body></html>
