@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Encomenda — ORBE</title><meta name="description" content="ORBE — eletrónica de luxo: auscultadores, colunas e televisão. Som belo, design escultural."><link rel="stylesheet" href="style.css?v=orbe2"></head><body><header><div class="logo"><a href="index.html">ORBE</a></div><nav><a class="navbtn alt" href="index.html#colecao">Coleção</a><a class="navbtn" href="conta.html">Entrar</a><a class="navbtn alt" href="encomenda.html">Encomenda<span id="encCount"></span></a></nav></header>
+<!DOCTYPE html><html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Encomenda — ORBE</title><meta name="description" content="ORBE — eletrónica de luxo: auscultadores, colunas e televisão. Som belo, design escultural."><link rel="stylesheet" href="style.css?v=orbe4"></head><body><header><div class="logo"><a href="index.html">ORBE</a></div><nav><a class="navbtn alt" href="index.html#colecao">Coleção</a><a class="navbtn" href="conta.html">Entrar</a><a class="navbtn alt" href="encomenda.html">Encomenda<span id="encCount"></span></a></nav></header>
 <main class="wrap" style="max-width:760px"><p class="kicker">Encomenda</p><h1>A sua encomenda</h1>
 <div id="itens"></div><div class="line" style="font-size:20px"><span>Total</span><b id="total"></b></div>
 <form id="f"><label>Nome completo</label><input name="nome" required><label>Telefone / M-Pesa ou e-Mola</label><input name="telefone" required inputmode="tel" placeholder="84 / 85 / 86 / 87 …">
@@ -8,21 +8,29 @@
 <button class="btn" style="width:100%;margin-top:26px">Confirmar encomenda</button></form>
 <p id="msg" style="margin-top:16px;font-weight:600;line-height:1.6"></p>
 <p style="margin-top:14px;color:#555;line-height:1.6">A encomenda fica registada como pendente. Confirmamos consigo por telefone e só depois tratamos do pagamento M-Pesa ou e-Mola — sem cobrança automática.</p></main>
-<footer><div class="logo">ORBE</div><p>Eletrónica de luxo<br>Auscultadores, colunas e televisão com som belo e design escultural.</p><p class="flinks"><a href="index.html#colecao">Coleção</a><a href="conta.html">Conta</a><a href="chat.html">Chat</a><a href="privacidade.html">Privacidade</a><a href="termos.html">Termos</a></p></footer><script src="imagens.js?v=orbe2"></script><script src="hero-video.js?v=orbe2"></script><script src="produtos.js?v=orbe2"></script><script src="supabase.js?v=orbe2"></script><script src="app.js?v=orbe2"></script>
+<footer><div class="logo">ORBE</div><p>Eletrónica de luxo<br>Auscultadores, colunas e televisão com som belo e design escultural.</p><p class="flinks"><a href="index.html#colecao">Coleção</a><a href="conta.html">Conta</a><a href="chat.html">Chat</a><a href="privacidade.html">Privacidade</a><a href="termos.html">Termos</a></p></footer><script src="produtos.js?v=orbe4"></script><script src="supabase.js?v=orbe4"></script><script src="app.js?v=orbe4"></script>
 <script>
 function desenhar(){let c=cesta();let tot=0;
  itens.innerHTML=c.length?c.map(i=>{let p=PRODUTOS.find(x=>x.id===i.id);tot+=p.preco*i.q;
- return `<div class="line"><span><b>${p.nome}</b><br>${fmt(p.preco)}</span><span class="qty"><button type="button" onclick="mudar('${i.id}',-1)">−</button><b>${i.q}</b><button type="button" onclick="mudar('${i.id}',1)">+</button></span><b>${fmt(p.preco*i.q)}</b></div>`;}).join('')
+ return `<div class="line"><span><b>${esc(p.nome)}</b><br>${fmt(p.preco)}</span><span class="qty"><button type="button" aria-label="Diminuir" onclick="mudar('${i.id}',-1)">−</button><b>${i.q}</b><button type="button" aria-label="Aumentar" onclick="mudar('${i.id}',1)">+</button></span><b>${fmt(p.preco*i.q)}</b><button type="button" class="btn ghost" style="padding:7px 13px;font-size:12px" onclick="remover('${i.id}')">Remover</button></div>`;}).join('')
  :'<p class="lead">Ainda não escolheu nada. <a href="index.html#colecao"><u>Ver a coleção</u></a></p>';
  total.textContent=fmt(tot);return tot;}
-function mudar(id,d){let c=cesta();let it=c.find(i=>i.id===id);if(it){it.q+=d;if(it.q<1)c=c.filter(i=>i.id!==id);}guardarCesta(c);desenhar();}
+function mudar(id,d){let c=cesta();let it=c.find(i=>i.id===id);if(it){it.q+=d;if(it.q<1)c=c.filter(i=>i.id!==id);if(it.q>99)it.q=99;}guardarCesta(c);desenhar();}
+function remover(id){guardarCesta(cesta().filter(i=>i.id!==id));desenhar();}
 desenhar();
-f.onsubmit=async e=>{e.preventDefault();if(!logado()){pedirLogin('encomenda.html');return;}
+if(logado()&&localStorage.orbe_email){let em=f.querySelector('[name=email]');em.value=localStorage.orbe_email;em.readOnly=true;}
+let aEnviar=false;
+f.onsubmit=async e=>{e.preventDefault();if(aEnviar)return;if(!logado()){pedirLogin('encomenda.html');return;}
  let c=cesta();if(!c.length){msg.textContent='Escolha primeiro um produto na coleção.';return;}
- let fd=new FormData(f);let items=c.map(i=>{let p=PRODUTOS.find(x=>x.id===i.id);return {id:p.id,nome:p.nome,preco:p.preco,qtd:i.q};});
- let tot=items.reduce((a,i)=>a+i.preco*i.qtd,0);msg.textContent='A registar…';
- try{let n=await saveOrder(items,fd.get('nome'),fd.get('telefone'),fd.get('email'),tot,fd.get('pagamento'),fd.get('nota'),fd.get('endereco'));
+ let fd=new FormData(f);
+ let tel=String(fd.get('telefone')||'').replace(/[\s-]/g,'').replace(/^\+?258/,'');
+ if(!/^8[2-7]\d{7}$/.test(tel)){msg.textContent='Telefone inválido. Use um número de Moçambique com 9 dígitos (84, 85, 86 ou 87…).';return;}
+ let items=c.map(i=>{let p=PRODUTOS.find(x=>x.id===i.id);return {id:p.id,nome:p.nome,preco:p.preco,qtd:i.q};});
+ let tot=items.reduce((a,i)=>a+i.preco*i.qtd,0);msg.textContent='A registar…';aEnviar=true;
+ let btn=f.querySelector('button');btn.disabled=true;
+ try{let n=await saveOrder(items,String(fd.get('nome')||'').trim(),tel,localStorage.orbe_email||fd.get('email'),tot,fd.get('pagamento'),fd.get('nota'),fd.get('endereco'));
  guardarCesta([]);desenhar();f.reset();
- msg.innerHTML='Obrigado. Encomenda <b>'+n+'</b> registada ('+fmt(tot)+', pagamento pendente). Vamos confirmar consigo por telefone. Pode acompanhar em <a href="conta.html"><u>Conta</u></a> ou falar no <a href="chat.html"><u>chat</u></a>.';
- }catch(err){msg.textContent='Não foi possível registar: '+err.message;}};
+ if(localStorage.orbe_email){let em=f.querySelector('[name=email]');em.value=localStorage.orbe_email;em.readOnly=true;}
+ msg.innerHTML='Obrigado. Encomenda <b>'+esc(n)+'</b> registada ('+fmt(tot)+', pagamento pendente). Vamos confirmar consigo por telefone. Pode acompanhar em <a href="conta.html"><u>Conta</u></a> ou falar no <a href="chat.html"><u>chat</u></a>.';
+ }catch(err){msg.textContent='Não foi possível registar: '+err.message;}finally{aEnviar=false;btn.disabled=false;}};
 </script></body></html>
